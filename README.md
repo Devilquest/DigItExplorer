@@ -21,7 +21,7 @@
 ### General Information
 - [About the Project](#about-the-project)
 - [Key Features](#key-features)
-- [How It Works](#how-it-works)
+- [How it Works](#how-it-works)
 - [Motivation](#motivation)
 
 ### Technical Deep Dive
@@ -63,13 +63,13 @@ The application provides two complementary exploration modes:
 - **Complete screen composition**: Reassembles the intro sequence, main menu, instructions, credits, ending gallery, and minigame boards.
 - **Image and animation export**: Exports stills to PNG and animation sequences to animated GIF at 1x, 2x, or 4x nearest-neighbor scale with alpha transparency.
 - **Contextual metadata panel**: Displays technical information for selected items, including source file names, dimensions, palette sources, and clickable links to the Raw view.
-- **Corrupted archive diagnosis**: Identifies structural file anomalies in damaged community copies and reports specific errors gracefully instead of crashing.
+- **Corrupted archive diagnosis**: Identifies structural file anomalies in damaged community copies and reports specific errors without crashing.
 - **Built-in documentation**: Integrated User Guide (`F1`) detailing interface controls, navigation tips, and keyboard shortcuts.
-- **Local execution and privacy**: Operates completely offline with no telemetry or network calls. User preferences are stored locally in `%APPDATA%`.
+- **Local execution and privacy**: Executes offline with no telemetry or network calls. User preferences are stored locally in `%APPDATA%`.
 
 ---
 
-## How It Works
+## How it Works
 
 1. **Select the game folder**: Open `File > Open Game Folder…` or place the executable in the game folder for automatic detection. Explorer operates in read-only mode.
 2. **Browse raw archives**: The **Raw** tab lists all archive entries grouped by format (sprites, sounds, levels, scripts) with search filtering.
@@ -92,7 +92,7 @@ The application provides two complementary exploration modes:
   <img src="docs/images/main-menu.png" alt="The game's main menu, shown whole, with its layers listed beside it" width="960" />
 </div>
 
-7. **Listen and export**: Play music and sound effects directly from the resource tree. Press `Ctrl+E` to export the current view to PNG or animated GIF.
+7. **Play audio and export**: Play music and sound effects from the resource tree. Press `Ctrl+E` to export the current view to PNG or animated GIF.
 
 ---
 
@@ -108,7 +108,7 @@ Three principles define the project:
 
 - **Dynamic data resolution**: Game strings, level hierarchies, and other game-specific information are parsed directly from the user's executable at startup rather than being hardcoded.
 - **Read-only operation**: The application does not modify or create files within the game directory.
-- **Resource reconstruction**: Entries in the Resources tree represent reconstructed game resources rather than raw archive files presented directly.
+- **Resource reconstruction**: Entries in the Resources tree represent reconstructed game resources rather than raw archive files.
 
 ---
 
@@ -130,7 +130,7 @@ Download packages are available on the [Releases](https://github.com/Devilquest/
 | Package | Description |
 | :--- | :--- |
 | `DigItExplorer-Standalone.exe` | Self-contained single-file executable. Requires no pre-installed runtime. |
-| `DigItExplorer.exe` | Lightweight single-file executable. Requires .NET 10 Desktop Runtime. |
+| `DigItExplorer.exe` | Framework-dependent single-file executable. Requires .NET 10 Desktop Runtime. |
 | `DigItExplorer-win-x64.zip` | Portable archive with loose binaries and license files. Requires .NET 10 Desktop Runtime. |
 
 Because the executables are not signed with a commercial certificate, Windows SmartScreen may display a warning on first launch. Click **More info**, then **Run anyway**. SHA-256 checksums are provided on the Releases page to verify package integrity.
@@ -155,7 +155,7 @@ Because the executables are not signed with a commercial certificate, Windows Sm
 
 ### Troubleshooting
 
-- **"This folder does not hold a copy of the game"**: The application searches for `.XRS` archive files in the selected folder and immediately within a nested `DIGIT/` subfolder.
+- **"This folder does not hold a copy of the game"**: The application searches for `.XRS` archive files in the selected folder and within a nested `DIGIT/` subfolder.
 - **Resource marked as damaged**: The loaded copy contains corrupted archive files. Uncorrupted resources remain accessible, and repairable damage can be addressed using [Dig It! Patcher](https://github.com/Devilquest/DigItPatcher).
 - **Window opens off-screen**: Delete `%APPDATA%\DigItExplorer\settings.json` to reset window geometry and preferences.
 
@@ -201,7 +201,7 @@ Each layer is rendered to an independent bitmap buffer with an alpha channel, al
 
 Dig It! uses FM synthesis designed for the Yamaha YM3812 (OPL2) sound chip found in Sound Blaster cards. Music is stored as sequences of register writes and instrument macros in Loudness Sound System (LDS) format.
 
-Dig It! Explorer integrates an in-process OPL2 software synthesizer. The engine feeds LDS command streams to the emulated chip registers and streams the generated 16-bit PCM samples to the default audio output. Sound effects, stored as raw 8-bit PCM audio, are decoded and mixed directly.
+Dig It! Explorer integrates an in-process OPL2 software synthesizer. The engine feeds LDS command streams to the emulated chip registers and streams the generated 16-bit PCM samples to the default audio output. Sound effects, stored as raw 8-bit PCM audio, are decoded and mixed into the output stream.
 
 ### Corrupted File Diagnostics
 
@@ -226,7 +226,9 @@ Explorer evaluates structural constraints, such as whether compressed frame stre
 
 ### Core Separation
 
-`DigItExplorer.Core` contains no WPF or other platform-specific UI dependencies. It handles archive decoding, image composition, audio synthesis, executable parsing, and resource reconstruction using standard .NET libraries. UI adapters and controls reside exclusively in `DigItExplorer.App`.
+`DigItExplorer.Core` contains no WPF or platform-specific UI dependencies; all UI adapters and controls reside in `DigItExplorer.App`.
+
+### Project Structure
 
 ```text
 .
@@ -236,9 +238,9 @@ Explorer evaluates structural constraints, such as whether compressed frame stre
 │   ├── Catalog/                 Game folder resolution, executable parser, and build layout
 │   ├── Cutscenes/               Intro sequence clip compositor and caption overlay
 │   ├── Ending/                  Ending sequence compositor (10 captioned stills)
-│   ├── Export/                   PNG and animated GIF export logic
+│   ├── Export/                  PNG and animated GIF export logic
 │   ├── Formats/                 Image, sprite, palette, font, and audio decoders
-│   ├── Help/                    Markdown parser and embedded User Guide (10 topics)
+│   ├── Help/                    Markdown parser and embedded User Guide
 │   ├── Knowledge/               Game tables: nodes, entities, animations, and catalogs
 │   ├── Maps/                    Terrain, collision, entity, and world map compositors
 │   ├── Menu/                    Main menu (LVL900) compositor
@@ -293,15 +295,15 @@ Planned future enhancements:
 
 ### [1.0.0]
 - **Added**: Initial release.
-  - Complete archive viewer with Raw and Resources modes.
-  - Level map reconstruction for all 125 level maps and 5 world maps.
-  - Multi-layer visibility controls with collision layer overlays.
-  - Character animation playback with timeline scrubbing.
-  - OPL2 FM audio synthesis and PCM sound playback.
-  - Lossless export to PNG and animated GIF (1x, 2x, 4x).
-  - Dynamic title extraction from the game executable.
-  - Corrupted archive structural diagnostics.
-  - Built-in user documentation and persistent user preferences.
+  - **Dual-mode archive viewer**: Raw archive inspection and reconstructed Resources views.
+  - **Full level map reconstruction**: All 125 level maps and 5 world maps from terrain and entity data.
+  - **Interactive layer stack**: Independent visibility toggles with collision layer overlays.
+  - **Animation playback**: Multi-frame character sequence player with timeline scrubbing.
+  - **OPL2 and PCM audio**: Integrated YM3812 FM music synthesis and 8-bit PCM sound effects.
+  - **Image and animation export**: Lossless PNG and animated GIF export at 1x, 2x, and 4x scale.
+  - **Dynamic title extraction**: Runtime extraction of world and level names from the game executable.
+  - **Corrupted archive diagnosis**: Structural validation and error reporting for damaged archives.
+  - **Built-in documentation**: Integrated User Guide and persistent local preferences.
 
 ---
 
@@ -311,7 +313,7 @@ This project is licensed under the [MIT License](LICENSE), with the following ex
 
 `DigItExplorer.Core/Audio/` is licensed under **LGPL-2.1**, as it contains code derived from [AdPlug](https://github.com/adplug/adplug) and [Nuked-OPL3](https://github.com/nukeykt/Nuked-OPL3). Upstream licenses and attribution headers are preserved within that directory. All other components are released under the MIT License.
 
-Copyright (c) 2026 Devilquest.
+Copyright &copy; 2026 Devilquest.
 
 ---
 
